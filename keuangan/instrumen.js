@@ -9,6 +9,7 @@ var INSTRUMEN = {
   judul: 'Survei Kepuasan Layanan Bidang Keuangan',
   periode: 'Periode 2026',
   mulai: '2026-12-28', akhir: '2026-12-30', // tanggal WITA, termasuk hari terakhir
+  minDetik: 60, // semua pernyataan dijawab lebih cepat dari ini -> peringatan sebelum kirim (tidak memblokir, tidak dicatat)
   scriptUrl: 'https://script.google.com/macros/s/AKfycbyxtzX6Ka67rwNTOH0Z6bCaK6DT5NaSvuhmambH8tafxdvmPWr5c80jQgruT5sGiOVm4Q/exec', // URL /exec Apps Script KHUSUS survei ini (bukan milik SKM publik)
   kategori: ['Komisioner', 'ASN', 'PPNPN'], // harus sama dengan KATEGORI di Code.gs
   // Profil responden: harus sama dengan PROFIL di Code.gs. Disimpan sebagai jumlah saja, tidak terhubung dengan jawaban.

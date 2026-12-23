@@ -52,6 +52,8 @@ input[type=text],textarea{width:100%;padding:12px 14px;border:1.5px solid var(--
 .info{border-left:4px solid var(--gold);background:var(--soft);padding:10px 12px;border-radius:8px;margin:0 0 14px;font-size:14px}
 #status{text-align:center;padding:34px 22px}#status h2{display:block;font-size:23px}#status p{margin:8px auto 0!important;max-width:30em}
 #ikon{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--pri)}#ikon.ok{color:var(--ok)}#ikon svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+dialog{width:min(430px,calc(100% - 28px));border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:18px;padding:24px 20px;background:var(--card);color:var(--ink);text-align:center}dialog::backdrop{background:rgba(25,5,5,.62)}
+dialog h2{display:block;font-size:21px}dialog p{margin:10px 0 18px}dialog .btns{flex-direction:column}#tetap{background:transparent;color:var(--pri)}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:0 14px 26px}
 .hide{display:none!important}.err{color:var(--pri);font-weight:600}.err:empty{display:none}[tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -74,6 +76,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 14px 26px}
   <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
   <p class="err" id="err" role="alert"></p><div class="btns"><button type="button" id="kembali">Kembali</button><button id="lanjut">Lanjut</button><button id="kirim">Kirim Survei</button></div>
 </form></main>
+<dialog id="cepat" aria-labelledby="cpH" aria-describedby="cpP"><h2 id="cpH">Mohon dibaca kembali</h2><p id="cpP"></p><div class="btns"><button type="button" id="periksa">Periksa jawaban</button><button type="button" id="tetap">Sudah sesuai, kirim</button></div></dialog>
 <footer>KPU Kabupaten Hulu Sungai Tengah</footer>
 <script src="instrumen.js"></script>
 <script>
@@ -97,7 +100,9 @@ function hitung(){
   $('jml').textContent=f.querySelectorAll('#tanya input:checked').length+' dari '+N+' terisi';
   for(var i=0;i<L;i++){var s=bagian(i).querySelectorAll('fieldset').length;$('ruas').children[i].style.setProperty('--isi',100*bagian(i).querySelectorAll('input:checked').length/s+'%')}
 }
+var mulaiIsi=0,diingatkan=false;
 function ke(n,fokus){
+  if(n&&!mulaiIsi)mulaiIsi=Date.now();
   posisi=n;f.querySelectorAll('[data-l]').forEach(function(b){b.classList.toggle('hide',+b.getAttribute('data-l')!==n)});
   $('lgk').textContent='Langkah '+(n+1)+' dari '+L;$('kembali').classList.toggle('hide',!n);$('lanjut').classList.toggle('hide',n===L-1);
   $('kirim').classList.toggle('hide',n!==L-1);$('kotakSaran').classList.toggle('hide',n!==L-1);$('err').textContent='';hitung();
@@ -122,6 +127,8 @@ f.addEventListener('submit',async function(e){
   e.preventDefault();$('err').textContent='';var akhir=posisi===L-1,bad=periksa(akhir?f:bagian(posisi));
   if(!akhir&&!bad.length){ke(posisi+1,true);return}
   if(bad.length){var l=+bad[0].closest('[data-l]').getAttribute('data-l');if(l!==posisi)ke(l);$('err').textContent=bad.length+' isian belum lengkap.';bad[0].scrollIntoView({block:'center'});bad[0].querySelector('input').focus({preventScroll:true});return}
+  var dtk=Math.max(1,Math.round((Date.now()-mulaiIsi)/1000));
+  if(!diingatkan&&dtk<(I.minDetik||60)&&$('cepat').showModal){diingatkan=true;$('cpP').textContent='Anda menjawab '+N+' pernyataan dalam '+dtk+' detik. Pastikan setiap pernyataan sudah dibaca dan jawabannya sesuai pengalaman Anda.';$('cepat').showModal();return}
   if(uji){status('Pratinjau selesai','Semua isian lengkap. Jawaban tidak dikirim.',true);return}
   var nilai=[];for(var i=1;i<=N;i++)nilai.push(+val('p'+i));
   var pr={};I.profil.forEach(function(p){pr[p.k]=val(p.k)});
@@ -132,6 +139,8 @@ f.addEventListener('submit',async function(e){
   else if(r.net){simpan('kkQ',JSON.stringify(d));simpan('kkSudah',I.mulai);status('Jawaban menunggu dikirim','Koneksi bermasalah. Jawaban tersimpan di perangkat ini dan dikirim otomatis saat koneksi kembali. Jangan tutup halaman ini dulu.',true)}
   else{if(/kode akses/i.test(r.m)){ke(0);$('kode').scrollIntoView({block:'center'});$('kode').focus({preventScroll:true})}$('err').textContent='Jawaban belum dapat disimpan: '+r.m+(posisi?'':' Perbaiki kodenya; jawaban lain tidak hilang.')}
 });
+$('periksa').addEventListener('click',function(){$('cepat').close();ke(1,true)});
+$('tetap').addEventListener('click',function(){$('cepat').close();$('kirim').click()});
 var jalan=false;
 async function antre(){
   var q=baca('kkQ');if(!q||jalan||!I.scriptUrl)return;jalan=true;var r=await post(JSON.parse(q));jalan=false;
