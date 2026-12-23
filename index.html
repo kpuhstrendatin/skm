@@ -500,19 +500,21 @@ async function tryPost(d){
 }
 function qGet(){try{return JSON.parse(localStorage.getItem('skmQ')||'[]')}catch(e){return []}}
 function qSet(q){try{localStorage.setItem('skmQ',JSON.stringify(q))}catch(e){}}
-function qAdd(d){var q=qGet();q.push({d:d,a:0});qSet(q)}
+function qAdd(d){var q=qGet();q.push({d:d});qSet(q)}
 var flushing=false;
+var SEMENTARA=/sibuk|kesalahan pada server/i; // pesan server yang sifatnya sementara (lihat Code.gs): jawaban tetap diantrekan
 async function flush(){
-  if(flushing||!SCRIPT_URL)return;var q=qGet();if(!q.length)return;flushing=true;var keep=[];
+  if(flushing||!SCRIPT_URL)return;var q=qGet();if(!q.length)return;flushing=true;var tolak='';
   for(var i=0;i<q.length;i++){
-    var r=await tryPost(q[i].d);
-    if(r.s==='ok'||r.s==='err')continue;
-    q[i].a++;
-    if(q[i].a>=3){try{fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(q[i].d)})}catch(e){}continue}
-    keep.push(q[i]);
+    var d=q[i].d,r=await tryPost(d);
+    // Belum ada kepastian dari server: simpan dan coba lagi nanti tanpa batas (id_kiriman mencegah baris ganda)
+    if(r.s==='net'||(r.s==='err'&&SEMENTARA.test(r.m)))continue;
+    if(r.s==='err')tolak='⚠ Jawaban tertunda untuk '+d.jenis_layanan+' tidak dapat disimpan: '+r.m;
+    qSet(qGet().filter(function(x){return x.d.id_kiriman!==d.id_kiriman})); // baca ulang agar kiriman baru tidak tertimpa
   }
-  qSet(keep);flushing=false;
-  if(!keep.length&&$('note').getAttribute('data-q')==='1'){$('note').textContent='✓ Jawaban Anda yang tertunda sudah berhasil terkirim. Terima kasih!';$('note').setAttribute('data-q','0')}
+  flushing=false;
+  if(tolak){$('note').textContent=tolak;$('note').setAttribute('data-q','0')}
+  else if(!qGet().length&&$('note').getAttribute('data-q')==='1'){$('note').textContent='✓ Jawaban Anda yang tertunda sudah berhasil terkirim. Terima kasih!';$('note').setAttribute('data-q','0')}
 }
 window.addEventListener('online',flush);setInterval(flush,30000);
 var SHORT=['PPID','Pendidikan Pemilih','Pengaduan Masyarakat','Kerjasama','Pemutakhiran Data Pemilih','Verifikasi Data Parpol'];
