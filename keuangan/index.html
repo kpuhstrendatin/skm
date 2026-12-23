@@ -111,11 +111,13 @@ function ke(n,fokus){
 ke(0);$('kembali').addEventListener('click',function(){ke(posisi-1,true)});f.addEventListener('change',hitung);
 var IK={ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',jam:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'};
 function status(h,p,fokus){var ok=/terima kasih!|sudah mengisi|selesai/i.test(h);$('ikon').innerHTML=ok?IK.ok:IK.jam;$('ikon').className=ok?'ok':'';$('stH').textContent=h;$('stP').textContent=p;$('status').classList.remove('hide');f.classList.add('hide');if(fokus){scrollTo(0,0);$('stH').focus()}}
+function sudah(){return baca('kkSudah')===I.mulai}
+function kunci(fokus){if($('cepat').open)$('cepat').close();status('Anda sudah mengisi survei ini','Terima kasih. Setiap pegawai cukup mengisi satu kali.',fokus)}
 var h=hariIni(),uji=/[?&]pratinjau\b/.test(location.search),buka=h>=I.mulai&&h<=I.akhir&&!I.contoh&&!!I.scriptUrl;
 if(uji){f.classList.remove('hide');$('pratinjau').classList.remove('hide');$('pratinjau').textContent='PRATINJAU: jawaban tidak dikirim.'+(I.contoh?' Pertanyaan masih contoh, menunggu instrumen resmi KPU RI.':'')}
 else if(h>I.akhir)status('Survei sudah ditutup','Survei berlangsung '+tgl(I.mulai)+' sampai '+tgl(I.akhir)+'. Terima kasih atas partisipasi Anda.');
 else if(!buka)status('Survei belum dibuka','Survei dijadwalkan '+tgl(I.mulai)+' sampai '+tgl(I.akhir)+'.');
-else if(baca('kkSudah')===I.mulai)status('Anda sudah mengisi survei ini','Terima kasih. Setiap pegawai cukup mengisi satu kali.');
+else if(sudah())kunci();
 else f.classList.remove('hide');
 function val(k){var e=f.querySelector('input[name="'+k+'"]:checked');return e?e.value:''}
 function periksa(a){var bad=[];a.querySelectorAll('[data-k]').forEach(function(b){var k=b.getAttribute('data-k'),ok=k==='kode'?(uji||!!$('kode').value.trim()):!!val(k);b.classList.toggle('bad',!ok);if(!ok)bad.push(b)});return bad}
@@ -124,7 +126,8 @@ function uid(){try{return crypto.randomUUID()}catch(e){return 'id-'+Date.now().t
 async function post(d){try{var j=await (await fetch(I.scriptUrl,{method:'POST',body:JSON.stringify(d)})).json();return j.ok?{ok:1}:{m:j.error||'Server menolak data.',ulang:/sibuk|kesalahan pada server/i.test(j.error)}}catch(e){return {net:1}}}
 var id=uid();
 f.addEventListener('submit',async function(e){
-  e.preventDefault();$('err').textContent='';var akhir=posisi===L-1,bad=periksa(akhir?f:bagian(posisi));
+  e.preventDefault();if(!uji&&sudah()){kunci(true);return}
+  $('err').textContent='';var akhir=posisi===L-1,bad=periksa(akhir?f:bagian(posisi));
   if(!akhir&&!bad.length){ke(posisi+1,true);return}
   if(bad.length){var l=+bad[0].closest('[data-l]').getAttribute('data-l');if(l!==posisi)ke(l);$('err').textContent=bad.length+' isian belum lengkap.';bad[0].scrollIntoView({block:'center'});bad[0].querySelector('input').focus({preventScroll:true});return}
   var dtk=Math.max(1,Math.round((Date.now()-mulaiIsi)/1000));
@@ -141,6 +144,9 @@ f.addEventListener('submit',async function(e){
 });
 $('periksa').addEventListener('click',function(){$('cepat').close();ke(1,true)});
 $('tetap').addEventListener('click',function(){$('cepat').close();$('kirim').click()});
+// Tab lain di browser yang sama sudah mengirim: kunci juga formulir di tab ini
+function cekTab(){if(!uji&&!f.classList.contains('hide')&&!$('kirim').disabled&&sudah())kunci(true)}
+addEventListener('storage',cekTab);addEventListener('pageshow',cekTab);document.addEventListener('visibilitychange',cekTab);
 var jalan=false;
 async function antre(){
   var q=baca('kkQ');if(!q||jalan||!I.scriptUrl)return;jalan=true;var r=await post(JSON.parse(q));jalan=false;
