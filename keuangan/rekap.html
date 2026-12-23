@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Rekap Survei Layanan Keuangan – KPU Kabupaten Hulu Sungai Tengah</title>
+<style>
+body{margin:0;background:#f6f1f0;color:#241a1a;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #e3d6d4;border-radius:12px;padding:16px;margin-bottom:14px}h1{font-size:20px;margin:0;color:#7d1410}h2{font-size:16px;margin:0 0 8px;color:#7d1410}
+input,button{font:inherit;padding:10px 12px;border-radius:9px;border:1px solid #6b5b5b}button{background:#9b1c24;color:#fff;border-color:#9b1c24;font-weight:600;cursor:pointer}
+.kpi{display:flex;gap:28px;flex-wrap:wrap}.kpi b{display:block;font-size:30px;color:#7d1410;line-height:1.2}.ov{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e3d6d4;padding:7px 8px;text-align:left}.n{text-align:right;white-space:nowrap}
+.s{padding:8px 0;border-bottom:1px solid #e3d6d4;overflow-wrap:anywhere}.err{color:#9b1c24}.warn{background:#fff3cd;border-color:#d9b44a}.hide{display:none}small{color:#6b5b5b}
+@media print{@page{size:A4;margin:12mm}.np{display:none}body{background:#fff}.card{break-inside:avoid;border-color:#999}main{padding:0;max-width:none}}
+</style>
+</head>
+<body><main>
+<div class="card"><h1 id="j"></h1><span>KPU Kabupaten Hulu Sungai Tengah · <span id="p"></span></span></div>
+<form class="card np" id="m"><label for="key"><b>Kata sandi rekap</b></label><br><input type="password" id="key" autocomplete="current-password"> <button>Buka</button><p class="err" id="e" role="alert"></p></form>
+<div id="h" class="hide"></div>
+</main>
+<script src="instrumen.js"></script>
+<script>
+(function(){
+var I=INSTRUMEN,$=function(i){return document.getElementById(i)},T=[];I.bagian.forEach(function(b){T=T.concat(b.tanya)});
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function f2(x){return x.toFixed(2).replace('.',',')}
+// Pedoman bagian 5: nilai unsur = rata-rata pernyataannya; indeks = rata-rata 9 unsur (penimbang sama, 1/9); konversi x25
+function unsur(g){var i=0;return I.bagian.map(function(b){var s=0;b.tanya.forEach(function(){s+=g.p[i++]});return s/b.tanya.length/g.n})}
+function indeks(g){var u=unsur(g);return u.reduce(function(a,b){return a+b},0)/u.length}
+function polos(g){return g.p.reduce(function(a,b){return a+b},0)/g.p.length/g.n} // pedoman 1.c: rata-rata seluruh skor
+function mutu(x){x=Math.round(x*2500)/100;return x>=88.31?'A – Sangat Baik':x>=76.61?'B – Baik':x>=65?'C – Kurang Baik':'D – Tidak Baik'} // Tabel 5.1
+$('j').textContent='Rekap '+I.judul;$('p').textContent=I.periode;
+$('m').addEventListener('submit',async function(ev){
+  ev.preventDefault();$('e').textContent='';if(!I.scriptUrl){$('e').textContent='Server belum dipasang (scriptUrl di instrumen.js masih kosong).';return}
+  try{var d=await (await fetch(I.scriptUrl,{method:'POST',body:JSON.stringify({action:'rekap',key:$('key').value})})).json();if(!d.ok){$('e').textContent=d.error;return}tampil(d)}catch(x){$('e').textContent='Tidak dapat terhubung ke server.'}
+});
+function tampil(d){
+  var t=d.total,K=Object.keys(d.kategori);$('m').classList.add('hide');$('h').classList.remove('hide');
+  var U=t.n?unsur(t):[],urut=U.map(function(v,i){return i}).sort(function(a,b){return U[a]-U[b]});
+  $('h').innerHTML=  '<div class="card kpi"><div>Responden<b>'+t.n+'</b></div><div>Rata-rata (1–4)<b>'+(t.n?f2(indeks(t)):'–')+'</b></div><div>Indeks (25–100)<b>'+(t.n?f2(indeks(t)*25):'–')+'</b></div><div>Mutu pelayanan<b>'+(t.n?mutu(indeks(t)):'–')+'</b></div>'+(d.tidakValid?'<div>Baris tidak valid<b>'+d.tidakValid+'</b></div>':'')+'</div>'+
+  (t.n?'<div class="card ov"><h2>Indeks per unsur</h2><table><tr><th>No</th><th>Unsur</th><th class="n">Nilai</th><th class="n">Konversi</th><th>Mutu</th><th class="n">Prioritas</th></tr>'+I.bagian.map(function(b,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(b.nama)+'</td><td class="n">'+f2(U[i])+'</td><td class="n">'+f2(U[i]*25)+'</td><td>'+mutu(U[i])+'</td><td class="n">'+(urut.indexOf(i)+1)+'</td></tr>'}).join('')+'</table><small>Prioritas 1 = nilai terendah, didahulukan untuk perbaikan. Indeks = rata-rata 9 unsur dengan bobot sama. Sebagai pembanding, rata-rata polos seluruh pernyataan × 25 = '+f2(polos(t)*25)+'.</small></div>':'')+
+  '<div class="card ov"><h2>Profil responden</h2><table><tr><th>Aspek</th><th>Pilihan</th><th class="n">Jumlah</th></tr>'+I.profil.map(function(p){return p.isi.map(function(x,i){return '<tr><td>'+(i?'':esc(p.nama))+'</td><td>'+esc(x)+'</td><td class="n">'+d.profil[p.k][i]+'</td></tr>'}).join('')}).join('')+'</table></div>'+
+  '<div class="card ov"><h2>Per kategori pegawai</h2><table><tr><th>Kategori</th><th class="n">Responden</th><th class="n">Nilai konversi</th></tr>'+K.map(function(k){var g=d.kategori[k];return '<tr><td>'+esc(k)+'</td><td class="n">'+g.n+'</td><td class="n">'+(!g.n?'–':g.p?f2(indeks(g)*25):'disembunyikan')+'</td></tr>'}).join('')+'</table><small>Nilai kelompok kecil (kurang dari '+d.minKelompok+' responden) disembunyikan untuk menjaga anonimitas; satu kelompok lain dapat ikut disembunyikan agar nilainya tidak bisa dihitung balik.</small></div>'+
+  '<div class="card ov"><h2>Per pernyataan</h2><table><tr><th>No</th><th>Pernyataan</th><th class="n">Rata-rata</th><th class="n">Konversi</th></tr>'+T.map(function(q,i){var r=t.n?t.p[i]/t.n:0;return '<tr><td>'+esc(q[0])+'</td><td>'+esc(q[1])+'</td><td class="n">'+(t.n?f2(r):'–')+'</td><td class="n">'+(t.n?f2(r*25):'–')+'</td></tr>'}).join('')+'</table></div>'+
+  '<div class="card"><h2>Kritik dan saran</h2>'+(d.saran.length?d.saran.map(function(s){return '<div class="s">'+esc(s)+'</div>'}).join(''):'Belum ada.')+'</div><button class="np" onclick="print()">Cetak / simpan PDF</button>';
+}
+})();
+</script>
+</body></html>
