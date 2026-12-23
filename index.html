@@ -431,13 +431,15 @@ function umumkan(t){$('umum').textContent='';setTimeout(function(){$('umum').tex
   tampil();
 })();
 function radios(box,name,list,cb){$(box).innerHTML=list.map(function(t,i){return '<label class="opt"><input type="radio" name="'+name+'" value="'+t+'"><span>'+t+'</span></label>'}).join('')}
+// Daftar bawaan (cadangan). Daftar yang berlaku dibaca dari tab "Layanan" di Google Sheet, lihat muatLayanan().
 var LAYANAN=['Layanan Pejabat Pengelola Informasi dan Dokumentasi (PPID)','Layanan Pendidikan Pemilih','Layanan Pengaduan Masyarakat','Layanan Kerjasama','Layanan Pemutakhiran Data Pemilih','Layanan Verifikasi dan Pemutakhiran Data Partai Politik'];
 sel('layanan',LAYANAN);
 radios('jk','jk',['Laki-Laki','Perempuan']);
 radios('dis','dis',['Ya','Tidak']);
 $('disJenis').innerHTML=['Disabilitas Fisik (Tuna Daksa)','Disabilitas Intelektual (Gangguan Kemampuan Belajar, Tuna Grahita, Down Syndrome)','Disabilitas Mental (Autisme, ADHD Tuna Laras)','Disabilitas Sensory (Tuli, Tuna Rungu, Tuna Netra)'].map(function(t){return '<label class="opt"><input type="checkbox" name="disjenis" value="'+t+'"><span>'+t+'</span></label>'}).join('');
 sel('kerja',['ASN','TNI','POLRI','Swasta','Wirausaha','Ibu Rumah Tangga','Pelajar/Mahasiswa','Petani/Nelayan','Pekerja Lepas/Freelance','Pensiun','Lainnya']);
-function sel(id,list){$(id).innerHTML='<option value="">Pilih</option>'+list.map(function(t){return '<option>'+t+'</option>'}).join('')}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sel(id,list){$(id).innerHTML='<option value="">Pilih</option>'+list.map(function(t){return '<option value="'+esc(t)+'">'+esc(t)+'</option>'}).join('')}
 sel('pend',['Tidak Sekolah','SD/Sederajat','SMP/Sederajat','SMA/Sederajat','D1/D2/D3','D4/S1','S2','S3']);
 sel('usia',['< 17 Tahun','17-25 Tahun','26-34 Tahun','35-44 Tahun','45-54 Tahun','55-65 Tahun','> 65 Tahun']);
 var secs=[];
@@ -589,7 +591,7 @@ var SHORT=['PPID','Pendidikan Pemilih','Pengaduan Masyarakat','Kerjasama','Pemut
 function renderCta(){
   var opts=Array.prototype.slice.call($('layanan').options).filter(function(o){return o.value});
   var n=opts.length,d=doneL.length,all=d>=n;
-  $('chips').innerHTML=opts.map(function(o,i){var ok=doneL.indexOf(o.value)>=0;return '<span class="chip'+(ok?' ok':'')+'">'+(ok?'✓ ':'')+(SHORT[LAYANAN.indexOf(o.value)]||o.value)+'</span>'}).join('');
+  $('chips').innerHTML=opts.map(function(o,i){var ok=doneL.indexOf(o.value)>=0;return '<span class="chip'+(ok?' ok':'')+'">'+(ok?'✓ ':'')+esc(SHORT[LAYANAN.indexOf(o.value)]||o.value.replace(/^Layanan\s+/i,''))+'</span>'}).join('');
   $('cbarI').style.width=Math.round(d/n*100)+'%';
   $('cbarT').textContent=d+' dari '+n+' layanan sudah Anda nilai';
   $('ctaIc').textContent=all?'🎉':'🙌';
@@ -624,8 +626,28 @@ function showView(v){$('viewPick').classList.toggle('hide',v!=='pick');$('viewFo
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function setTglMax(){if(!cur)return;var t=today();$('tgl').max=t<cur.rentang[1]?t:cur.rentang[1]}
 $('tgl').addEventListener('focus',setTglMax);
+// ===== Daftar layanan dari Google Sheet (tab "Layanan") =====
+// Urutan pemakaian: dari server -> simpanan terakhir di perangkat -> daftar bawaan (LAYANAN + PERIODE.layanan)
+var LAYSHEET=null;
+function layOk(o){return !!o&&typeof o==='object'&&PERIODE.every(function(b){var a=o[b.nama];return Array.isArray(a)&&a.length>0&&a.every(function(x){return typeof x==='string'&&x})})}
+try{var ls=JSON.parse(localStorage.getItem('skmLay'));if(layOk(ls))LAYSHEET=ls}catch(e){}
+function layananPeriode(p){return LAYSHEET?LAYSHEET[p.nama]:(p.layanan||LAYANAN.map(function(_,i){return i})).map(function(i){return LAYANAN[i]})}
+async function muatLayanan(){
+  if(!SCRIPT_URL)return;
+  try{
+    var j=await (await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'layanan'})})).json();
+    if(!j.ok||!layOk(j.periode))return;
+    LAYSHEET=j.periode;try{localStorage.setItem('skmLay',JSON.stringify(LAYSHEET))}catch(e){}
+    if(!cur)return;
+    // formulir sudah terbuka: perbarui pilihan tanpa menghapus yang sudah dipilih/dinilai
+    var v=val('layanan'),l=layananPeriode(cur).slice();
+    doneL.concat(v||[]).forEach(function(x){if(l.indexOf(x)<0)l.push(x)});
+    sel('layanan',l);$('layanan').value=v;refreshLayanan();progress();
+    if(!$('res').classList.contains('hide'))renderCta();
+  }catch(e){}
+}
 function openP(p){
-  cur=p;t0=Date.now();sel('layanan',(p.layanan||LAYANAN.map(function(_,i){return i})).map(function(i){return LAYANAN[i]}));$('perLbl').textContent=p.nama.toUpperCase()+' TAHUN '+p.tahun;
+  cur=p;t0=Date.now();sel('layanan',layananPeriode(p));$('perLbl').textContent=p.nama.toUpperCase()+' TAHUN '+p.tahun;
   document.title='Survei Kepuasan Masyarakat – '+p.nama+' Tahun '+p.tahun+' – KPU Kab. Hulu Sungai Tengah';
   $('tgl').min=p.rentang[0];setTglMax();
   $('tglHint').textContent='Periode layanan '+p.nama+': '+p.tgl+'.';
@@ -673,7 +695,7 @@ $('pgrid').addEventListener('click',function(e){var b=e.target.closest('.pc');if
 $('backTop').addEventListener('click',backPick);$('backRes').addEventListener('click',backPick);
 renderPick();
 $('namaL').innerHTML=NAMA_WAJIB?'Nama Lengkap <span class="req">*</span>':'Nama <small style="font-weight:400;color:var(--mut)">(opsional — boleh dikosongkan atau diisi inisial)</small>';
-flush();
+flush();muatLayanan();
 // ===== Bagikan tautan =====
 var SHARE_V='4'; // naikkan angka ini (3, 4, ...) setiap gambar/judul pratinjau diganti agar WhatsApp memuat ulang
 function shLink(){var u=location.origin+location.pathname+'?v='+SHARE_V;return u+(cur?'#'+cur.id:'')}
