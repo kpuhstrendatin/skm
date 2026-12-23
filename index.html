@@ -26,8 +26,8 @@
 <meta name="twitter:image" content="https://kpuhstrendatin.github.io/skmtahun2026/og-skm.jpg">
 <style>
 :root{--bg:#f6f1f0;--card:#fff;--ink:#241a1a;--mut:#6b5b5b;--line:#e3d6d4;--pri:#9b1c24;--pri2:#7a1219;--soft:#fbeeee;--ok:#1d7a46;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171212;--card:#221a1a;--ink:#f3eaea;--mut:#b5a3a3;--line:#3a2d2d;--pri:#e0525a;--pri2:#c93f47;--soft:#2e1d1e;--ok:#4cc585}}
-:root[data-theme="dark"]{--bg:#171212;--card:#221a1a;--ink:#f3eaea;--mut:#b5a3a3;--line:#3a2d2d;--pri:#e0525a;--pri2:#c93f47;--soft:#2e1d1e;--ok:#4cc585}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171212;--card:#221a1a;--ink:#f3eaea;--mut:#b5a3a3;--line:#3a2d2d;--pri:#ee7279;--btn:#c93f47;--pri2:#b5323a;--soft:#2e1d1e;--ok:#4cc585}}
+:root[data-theme="dark"]{--bg:#171212;--card:#221a1a;--ink:#f3eaea;--mut:#b5a3a3;--line:#3a2d2d;--pri:#ee7279;--btn:#c93f47;--pri2:#b5323a;--soft:#2e1d1e;--ok:#4cc585}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -51,7 +51,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-off
 .bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .25s}
 .btns{display:flex;gap:10px;justify-content:space-between;margin-top:6px}
 button{font:inherit;font-weight:600;padding:12px 22px;border-radius:10px;border:1px solid var(--pri);cursor:pointer}
-.p{background:var(--pri);color:#fff}.p:hover{background:var(--pri2)}
+.p{background:var(--btn,var(--pri));border-color:var(--btn,var(--pri));color:#fff}.p:hover{background:var(--pri2)}
 .s{background:transparent;color:var(--pri)}
 .res{text-align:center}
 .score{font-size:54px;font-weight:700;color:var(--pri);line-height:1}
@@ -75,13 +75,13 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:0 14px 24px}
 .contact{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin-top:22px;font-size:clamp(11px,2.8vw,14px)}
 .contact span{display:inline-flex;align-items:center;gap:6px}
 .contact svg{width:16px;height:16px;flex:none}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
 .pc{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card);color:var(--ink);cursor:pointer;font-weight:400}
 .pc b{display:block;font-size:17px;color:var(--pri)}
 .pc small{display:block;color:var(--mut);margin-top:2px}
 .pc em{display:inline-block;margin-top:10px;font-style:normal;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--pri)}
 .pc:not(.off):hover{border-color:var(--pri);background:var(--soft)}
-.pc.off{opacity:.55;cursor:not-allowed}
+.pc.off{opacity:.8;cursor:not-allowed}
 .pc.off em{background:var(--line);color:var(--mut)}
 .back{background:var(--card);color:var(--pri);border:1px solid var(--line);border-radius:99px;padding:7px 16px;margin:0 0 10px;font-weight:600;cursor:pointer}
 main{position:relative;z-index:2}
@@ -114,25 +114,63 @@ main{position:relative;z-index:2}
 .priv summary{cursor:pointer;color:var(--pri);font-weight:600}.priv div{margin-top:6px;color:var(--mut)}
 .rep .priv{display:none}
 .share{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
-.wa{background:#1fa855;border-color:#1fa855}
+.wa{color:#000;background:#1fa855;border-color:#1fa855}
+/* ===== Aksesibilitas ===== */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lewati{position:absolute;left:8px;top:-60px;z-index:20;background:#fff;color:#7d1410;padding:10px 16px;border-radius:8px;font-weight:600}
+.lewati:focus{top:8px}
+.aks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:6px 10px;background:#2c0606;color:#fff;font-size:13px}
+.aks button{min-width:44px;min-height:44px;padding:6px 12px;background:transparent;color:#fff;border-color:rgba(255,255,255,.6);font-size:14px}
+.aks button[aria-pressed="true"]{background:#fff;color:#2c0606}
+.aks button[aria-disabled="true"]{opacity:.5;cursor:default}
+html[data-huruf="1"] :is(main,footer){zoom:1.15}
+html[data-huruf="2"] :is(main,footer){zoom:1.3}
+html[data-huruf="3"] :is(main,footer){zoom:1.5}
+html[data-huruf] :is(.btns,.share .row){flex-wrap:wrap}
+html[data-huruf] main{overflow-wrap:break-word}
+html[data-huruf] button{max-width:100%}
+html[data-huruf]{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 120px)}
+button:focus-visible,summary:focus-visible,a:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--pri);outline-offset:2px}
+.aks button:focus-visible,.cta button:focus-visible{outline-color:#fff}
+[tabindex="-1"]:focus{outline:none}
+html[data-kontras]{--bg:#000;--card:#000;--ink:#fff;--mut:#fff;--line:#fff;--pri:#ffde3b;--pri2:#fff;--soft:#2b2b2b;color-scheme:dark}
+html[data-kontras] :is(.hero,.aks,.cta){background:#000}
+html[data-kontras] .hero::before{display:none}
+html[data-kontras] .hero :is(h1,h2){background:none;color:#ffde3b}
+html[data-kontras] .aks{border-bottom:1px solid #fff}
+html[data-kontras] .aks button[aria-pressed="true"],html[data-kontras] :is(.p,.wa,.cbtn .big){background:#ffde3b;color:#000;border-color:#ffde3b}
+html[data-kontras] .bar{background:#444}
+html[data-kontras] .cta{border:2px solid #fff}
+html[data-kontras] .cta :is(p,small){opacity:1}
+html[data-kontras] .opt:has(input:checked){outline:2px solid #ffde3b}
+html[data-kontras] .pc.off{opacity:1;border-style:dashed}
+html[data-kontras] .pc.off em{background:#000;border:1px solid #fff}
+@media (forced-colors:active){.hero :is(h1,h2){background:none;color:CanvasText}}
 </style>
+<script>/* Terapkan pilihan huruf & kontras sebelum halaman tampil */
+try{(function(h){var a=localStorage.getItem('skmHuruf'),k=localStorage.getItem('skmKontras');if(/^[123]$/.test(a))h.setAttribute('data-huruf',a);if(k==='1')h.setAttribute('data-kontras','1')})(document.documentElement)}catch(e){}</script>
 </head>
 <body>
+<a class="lewati" href="#isi">Langsung ke isi survei</a>
+<div class="aks" role="group" aria-label="Pengaturan tampilan"><span id="aksL">Ukuran huruf</span>
+  <button type="button" id="hKecil" aria-label="Perkecil huruf">A−</button><button type="button" id="hBesar" aria-label="Perbesar huruf">A+</button>
+  <button type="button" id="kontras" aria-pressed="false">Kontras tinggi</button></div>
+<div class="sr" id="umum" role="status" aria-live="polite"></div>
 <header class="hero"><div class="hero-in">
   <div class="brand"><img class="logo" src="logo-kpu.png" alt="Logo KPU" onerror="this.style.display='none'">
     <div class="bt"><b>KOMISI PEMILIHAN UMUM</b><span>KABUPATEN HULU SUNGAI TENGAH</span></div></div>
   <h1>SURVEI KEPUASAN MASYARAKAT (SKM)</h1>
   <h2 id="perLbl"></h2>
   <div class="contact">
-    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>kab-hulusungaitengah.kpu.go.id</span>
-    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/></svg>kpuhulusungaitengah</span>
-    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>kpu hulu sungai tengah</span>
+    <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>kab-hulusungaitengah.kpu.go.id</span>
+    <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor"/></svg>kpuhulusungaitengah</span>
+    <span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>kpu hulu sungai tengah</span>
   </div>
 </div></header>
-<main>
+<main id="isi" tabindex="-1">
   <section id="viewPick">
     <div class="card">
-      <h2>Pilih Periode Survei</h2>
+      <h2 id="pickH" tabindex="-1">Pilih Periode Survei</h2>
       <p class="sub">Silakan pilih periode layanan yang ingin Anda nilai. Hanya periode yang sedang dibuka yang dapat dipilih.</p>
       <div class="pgrid" id="pgrid"></div>
       <p class="sub" id="pgInfo" style="display:none;margin-top:10px">Saat ini belum ada periode survei yang dibuka. Silakan kembali lagi saat periode berikutnya dimulai.</p>
@@ -142,7 +180,7 @@ main{position:relative;z-index:2}
   </section>
   <div id="viewForm" class="hide">
   <button type="button" class="back" id="backTop">← Ganti periode</button>
-  <div class="prog" id="prog"><span id="progT">Terisi 0%</span><div class="bar"><i id="progB"></i></div></div>
+  <div class="prog" id="prog"><span id="progT">Terisi 0%</span><div class="bar" id="progBar" role="progressbar" aria-label="Kemajuan pengisian" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progB"></i></div></div>
   <form id="f" novalidate>
   <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0">
     <section class="card step" data-title="Data Responden">
@@ -152,26 +190,26 @@ main{position:relative;z-index:2}
       <details class="priv"><summary>Pernyataan privasi &amp; penggunaan data</summary><div>Survei ini bersifat sukarela. Data yang Anda isi digunakan hanya untuk mengevaluasi dan meningkatkan kualitas pelayanan KPU Kabupaten Hulu Sungai Tengah, serta dilaporkan dalam bentuk rekapitulasi (agregat). Nama dan data pribadi Anda tidak dipublikasikan. Data disimpan secara terbatas dan hanya dapat diakses oleh pengelola survei. Pertanyaan tentang disabilitas bersifat data pribadi yang sensitif dan hanya dipakai untuk analisis kebutuhan layanan yang inklusif.</div></details>
       <div class="q-block" data-k="setuju"><label class="opt"><input type="checkbox" id="setuju"><span>Saya telah membaca pernyataan privasi dan menyetujui data saya digunakan untuk evaluasi layanan.</span></label><div class="msg">Centang persetujuan untuk melanjutkan.</div></div>
       <div class="q-block" data-k="nama"><label class="q" for="nama" id="namaL">Nama</label><input type="text" id="nama" autocomplete="name"><div class="msg">Nama lengkap wajib diisi.</div></div>
-      <div class="q-block" data-k="tgl"><label class="q" for="tgl">Tanggal Menerima Layanan <span class="req">*</span></label><input type="date" id="tgl"><div class="sub" style="margin:4px 0 0"><span id="tglHint"></span></div><div class="msg" id="tglMsg">Pilih tanggal sesuai periode.</div></div>
-      <div class="q-block" data-k="layanan"><span class="q-t">Jenis layanan yang diterima <span class="req">*</span></span><select id="layanan"></select><div class="msg">Pilih jenis layanan yang Anda terima.</div></div>
-      <div class="q-block" data-k="jk"><span class="q-t">Jenis Kelamin <span class="req">*</span></span><div id="jk"></div><div class="msg">Pilih salah satu.</div></div>
-      <div class="q-block" data-k="pend"><label class="q" for="pend">Pendidikan <span class="req">*</span></label><select id="pend"></select><div class="msg">Pilih pendidikan.</div></div>
-      <div class="q-block" data-k="usia"><label class="q" for="usia">Usia <span class="req">*</span></label><select id="usia"></select><div class="msg">Pilih kelompok usia.</div></div>
-      <div class="q-block" data-k="kerja"><span class="q-t">Pekerjaan <span class="req">*</span></span><select id="kerja"></select><input type="text" id="kerjaLain" class="hide" placeholder="Tuliskan pekerjaan Anda" style="margin-top:6px"><div class="msg">Pilih pekerjaan.</div></div>
-      <div class="q-block" data-k="dis"><span class="q-t">Apakah Anda penyandang disabilitas / pendamping penyandang disabilitas? <span class="req">*</span></span><div id="dis"></div><div class="msg">Pilih salah satu.</div></div>
-      <div class="q-block hide" id="disBox" data-k="disjenis"><span class="q-t">Jenis disabilitas apa yang Anda miliki/dampingi? <span class="req">*</span></span><div id="disJenis"></div><div class="msg">Pilih minimal satu jenis disabilitas.</div></div>
+      <div class="q-block" data-k="tgl"><label class="q" for="tgl">Tanggal Menerima Layanan <span class="req" aria-hidden="true">*</span></label><input type="date" id="tgl"><div class="sub" style="margin:4px 0 0"><span id="tglHint"></span></div><div class="msg" id="tglMsg">Pilih tanggal sesuai periode.</div></div>
+      <div class="q-block" data-k="layanan"><span class="q-t">Jenis layanan yang diterima <span class="req" aria-hidden="true">*</span></span><select id="layanan"></select><div class="msg">Pilih jenis layanan yang Anda terima.</div></div>
+      <div class="q-block" data-k="jk"><span class="q-t">Jenis Kelamin <span class="req" aria-hidden="true">*</span></span><div id="jk"></div><div class="msg">Pilih salah satu.</div></div>
+      <div class="q-block" data-k="pend"><label class="q" for="pend">Pendidikan <span class="req" aria-hidden="true">*</span></label><select id="pend"></select><div class="msg">Pilih pendidikan.</div></div>
+      <div class="q-block" data-k="usia"><label class="q" for="usia">Usia <span class="req" aria-hidden="true">*</span></label><select id="usia"></select><div class="msg">Pilih kelompok usia.</div></div>
+      <div class="q-block" data-k="kerja"><span class="q-t">Pekerjaan <span class="req" aria-hidden="true">*</span></span><select id="kerja"></select><input type="text" id="kerjaLain" class="hide" aria-label="Tuliskan pekerjaan Anda" placeholder="Tuliskan pekerjaan Anda" style="margin-top:6px"><div class="msg">Pilih pekerjaan.</div></div>
+      <div class="q-block" data-k="dis"><span class="q-t">Apakah Anda penyandang disabilitas / pendamping penyandang disabilitas? <span class="req" aria-hidden="true">*</span></span><div id="dis"></div><div class="msg">Pilih salah satu.</div></div>
+      <div class="q-block hide" id="disBox" data-k="disjenis"><span class="q-t">Jenis disabilitas apa yang Anda miliki/dampingi? <span class="req" aria-hidden="true">*</span></span><div id="disJenis"></div><div class="msg">Pilih minimal satu jenis disabilitas.</div></div>
     </section>
 
     <div id="unsur"></div>
 
     
 
-    <p id="sendErr" style="display:none;color:var(--pri);font-size:14px;text-align:center;margin:0 0 10px"></p>
+    <p id="sendErr" role="alert" style="display:none;color:var(--pri);font-size:14px;text-align:center;margin:0 0 10px"></p>
     <div class="btns"><button type="button" class="s hide" id="prev">← Sebelumnya</button><button type="button" class="p" id="next">Selanjutnya →</button><button type="submit" class="p hide" id="send">Kirim Survei</button></div>
   </form>
 
   <section class="card res hide" id="res">
-    <h2>Terima kasih atas penilaian Anda 🙏</h2>
+    <h2 id="resH" tabindex="-1">Terima kasih atas penilaian Anda <span aria-hidden="true">🙏</span></h2>
     <p class="sub">Kini giliran kami membuktikan kepercayaan Anda.</p>
     <div class="score" id="ikm">0</div>
     <div class="sub" style="margin:4px 0 0">Nilai kepuasan Anda (skala 25–100)</div>
@@ -179,13 +217,13 @@ main{position:relative;z-index:2}
     <details class="det"><summary>Lihat rincian penilaian Anda</summary><div id="detail"></div></details>
     <div class="share" style="text-align:center"><b>Ajak keluarga &amp; teman ikut menilai</b>
       <div class="row" style="justify-content:center;margin-top:8px"><button type="button" class="wa shWa">Bagikan ke WhatsApp</button><button type="button" class="s shCopy">Salin tautan</button><button type="button" class="s shNative hide">Bagikan…</button></div></div>
-    <p class="sub" id="note" style="margin-top:12px;color:var(--pri)"></p>
+    <p class="sub" id="note" role="status" style="margin-top:12px;color:var(--pri)"></p>
     <div class="cta">
-      <div class="cta-ic" id="ctaIc">🙌</div>
+      <div class="cta-ic" id="ctaIc" aria-hidden="true">🙌</div>
       <h3 id="ctaH">Bersediakah Anda menilai layanan lainnya?</h3>
       <p id="ctaP"></p>
       <div class="chips" id="chips"></div>
-      <div class="cbar"><i id="cbarI"></i></div>
+      <div class="cbar" aria-hidden="true"><i id="cbarI"></i></div>
       <small id="cbarT"></small>
       <div class="cbtn"><button type="button" class="p big" id="again">Ya, saya bersedia 😊</button><button type="button" class="s" id="backRes">Pilih periode lain</button></div>
     </div>
@@ -376,6 +414,22 @@ var U=[
 ]
 ];
 var $=function(i){return document.getElementById(i)};
+// ===== Aksesibilitas =====
+var GULIR=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+var siap=false; // fokus baru dipindahkan setelah halaman selesai dimuat
+function fokus(el){if(siap&&el)el.focus({preventScroll:true})}
+function umumkan(t){$('umum').textContent='';setTimeout(function(){$('umum').textContent=t},60)} // dibacakan pembaca layar
+(function(){
+  var h=document.documentElement,PERSEN=[100,115,130,150];
+  function simpan(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function lv(){return +h.getAttribute('data-huruf')||0}
+  function tampil(){$('hKecil').setAttribute('aria-disabled',lv()===0);$('hBesar').setAttribute('aria-disabled',lv()===3);$('kontras').setAttribute('aria-pressed',h.hasAttribute('data-kontras'))}
+  function huruf(d){var n=Math.max(0,Math.min(3,lv()+d));if(n)h.setAttribute('data-huruf',n);else h.removeAttribute('data-huruf');simpan('skmHuruf',n);tampil();umumkan('Ukuran huruf '+PERSEN[n]+' persen')}
+  $('hKecil').addEventListener('click',function(){huruf(-1)});
+  $('hBesar').addEventListener('click',function(){huruf(1)});
+  $('kontras').addEventListener('click',function(){var on=!h.hasAttribute('data-kontras');if(on)h.setAttribute('data-kontras','1');else h.removeAttribute('data-kontras');simpan('skmKontras',on?'1':'0');tampil()});
+  tampil();
+})();
 function radios(box,name,list,cb){$(box).innerHTML=list.map(function(t,i){return '<label class="opt"><input type="radio" name="'+name+'" value="'+t+'"><span>'+t+'</span></label>'}).join('')}
 var LAYANAN=['Layanan Pejabat Pengelola Informasi dan Dokumentasi (PPID)','Layanan Pendidikan Pemilih','Layanan Pengaduan Masyarakat','Layanan Kerjasama','Layanan Pemutakhiran Data Pemilih','Layanan Verifikasi dan Pemutakhiran Data Partai Politik'];
 sel('layanan',LAYANAN);
@@ -391,7 +445,7 @@ U.forEach(function(u,n){var g=secs[secs.length-1];if(!g||g.name!==u[0]){g={name:
 // Pengelompokan bagian per halaman: ubah sesuai kebutuhan
 var GRUP=[['A','B'],['C','D','E'],['F','G','H'],['I']];
 function qHtml(n){var u=U[n];
-  return '<div class="q-block" data-k="u'+n+'"><span class="q-t">'+(n+1)+'. '+u[1]+' <span class="req">*</span></span>'+
+  return '<div class="q-block" data-k="u'+n+'"><span class="q-t">'+(n+1)+'. '+u[1]+' <span class="req" aria-hidden="true">*</span></span>'+
   u[2].map(function(o,i){return '<label class="opt"><input type="radio" name="u'+n+'" value="'+(i+1)+'"><span>'+'ABCD'[i]+'. '+o+'</span></label>'}).join('')+
   '<div class="msg">Pilih salah satu penilaian.</div></div>'}
 $('unsur').innerHTML=GRUP.map(function(gr){
@@ -407,12 +461,26 @@ $('unsur').innerHTML=GRUP.map(function(gr){
 
 var f=$('f');
 var steps=Array.prototype.slice.call(f.querySelectorAll('.step')),step=0;
+steps.forEach(function(el,k){el.tabIndex=-1;el.setAttribute('role','group');el.setAttribute('aria-label','Langkah '+(k+1)+' dari '+steps.length+': '+el.getAttribute('data-title'))});
+// Hubungkan tiap pertanyaan dengan pilihan jawaban & pesan kesalahannya untuk pembaca layar
+f.querySelectorAll('.q-block').forEach(function(b){
+  var k=b.getAttribute('data-k'),t=b.querySelector('.q-t'),r=b.querySelector('input[type=radio]'),c=b.querySelector('select,input'),wajib=!!b.querySelector('.req')||k==='setuju';
+  b.tabIndex=-1;var m=b.querySelector('.msg');if(!m.id)m.id='msg-'+k;
+  if(t){t.id='lbl-'+k;var grup=r||k==='disjenis';if(grup)b.setAttribute('role',r?'radiogroup':'group');(grup?b:c).setAttribute('aria-labelledby',t.id)}
+  if(wajib&&k!=='disjenis')(r?b:c).setAttribute('aria-required','true');
+});
+function tandai(b,salah){
+  b.classList.toggle('bad',salah);var a=b.getAttribute('role')?b:b.querySelector('select,input');
+  if(salah){a.setAttribute('aria-describedby',b.querySelector('.msg').id);if(b.getAttribute('role')!=='group')a.setAttribute('aria-invalid','true')}
+  else{a.removeAttribute('aria-describedby');a.removeAttribute('aria-invalid')}
+}
+function keSalah(bad){bad[0].scrollIntoView({behavior:GULIR,block:'center'});fokus(bad[0]);umumkan(bad.length+' isian belum lengkap. '+bad[0].querySelector('.msg').textContent)}
 function val(n){var c=f.querySelector('input[name="'+n+'"]:checked');if(c)return c.value;var e=$(n);return e&&e.tagName==='SELECT'?e.value:''}
 function disSel(){return Array.prototype.map.call(f.querySelectorAll('input[name="disjenis"]:checked'),function(x){return x.value})}
 function showStep(i){
   step=i;steps.forEach(function(el,k){el.classList.toggle('hide',k!==i)});
   $('prev').classList.toggle('hide',i===0);$('next').classList.toggle('hide',i===steps.length-1);$('send').classList.toggle('hide',i!==steps.length-1);
-  progress();window.scrollTo({top:0,behavior:'smooth'});
+  progress();window.scrollTo({top:0,behavior:GULIR});fokus(steps[i]);
 }
 function progress(){
   var dj=val('dis')==='Ya',total=8+U.length+(dj?1:0),done=0;
@@ -427,12 +495,12 @@ function progress(){
   if(dj&&disSel().length)done++;
   U.forEach(function(_,n){if(val('u'+n))done++});
   var p=Math.round(done/total*100);
-  $('progB').style.width=p+'%';$('progT').textContent='Langkah '+(step+1)+' dari '+steps.length+' · '+steps[step].getAttribute('data-title')+' · Terisi '+p+'%';
+  $('progB').style.width=p+'%';$('progBar').setAttribute('aria-valuenow',p);$('progT').textContent='Langkah '+(step+1)+' dari '+steps.length+' · '+steps[step].getAttribute('data-title')+' · Terisi '+p+'%';
 }
 f.addEventListener('input',function(e){
   if(e.target.name==='dis'){var y=val('dis')==='Ya';$('disBox').classList.toggle('hide',!y);if(!y)f.querySelectorAll('input[name="disjenis"]').forEach(function(x){x.checked=false})}
   if(e.target.id==='kerja')$('kerjaLain').classList.toggle('hide',val('kerja')!=='Lainnya');
-  var b=e.target.closest('.q-block');if(b)b.classList.remove('bad');
+  var b=e.target.closest('.q-block');if(b&&b.classList.contains('bad'))tandai(b,false);
   progress();
 });
 f.addEventListener('reset',function(){setTimeout(function(){$('kerjaLain').classList.add('hide');$('disBox').classList.add('hide');progress()},0)});
@@ -448,7 +516,7 @@ function mutu(s){
 }
 function runChecks(scope){
   var bad=[];
-  function chk(k,ok){var b=f.querySelector('[data-k="'+k+'"]');if(!b||(scope&&!scope.contains(b)))return;b.classList.toggle('bad',!ok);if(!ok)bad.push(b)}
+  function chk(k,ok){var b=f.querySelector('[data-k="'+k+'"]');if(!b||(scope&&!scope.contains(b)))return;tandai(b,!ok);if(!ok)bad.push(b)}
   chk('layanan',!!val('layanan'));
   chk('setuju',$('setuju').checked);chk('nama',!NAMA_WAJIB||!!$('nama').value.trim());
   var t=$('tgl').value;chk('tgl',!!t&&t>=cur.rentang[0]&&t<=cur.rentang[1]&&t<=today());
@@ -457,16 +525,16 @@ function runChecks(scope){
   chk('dis',!!val('dis'));
   chk('disjenis',val('dis')!=='Ya'||disSel().length>0);
   U.forEach(function(_,n){chk('u'+n,!!val('u'+n))});
-  return bad;
+  return bad.sort(function(a,b){return a.compareDocumentPosition(b)&4?-1:1}); // urut dari atas halaman
 }
-function goNext(){var bad=runChecks(steps[step]);if(bad.length){bad[0].scrollIntoView({behavior:'smooth',block:'center'});return}showStep(step+1)}
+function goNext(){var bad=runChecks(steps[step]);if(bad.length){keSalah(bad);return}showStep(step+1)}
 $('next').addEventListener('click',goNext);
 $('prev').addEventListener('click',function(){showStep(step-1)});
 f.addEventListener('submit',function(e){
   e.preventDefault();
   if(step<steps.length-1){goNext();return}
   var bad=runChecks();
-  if(bad.length){showStep(steps.indexOf(bad[0].closest('.step')));setTimeout(function(){bad[0].scrollIntoView({behavior:'smooth',block:'center'})},60);return}
+  if(bad.length){showStep(steps.indexOf(bad[0].closest('.step')));setTimeout(function(){keSalah(bad)},60);return}
   var t=$('tgl').value;
   var sum=0,rows='';
   U.forEach(function(u,n){var v=+val('u'+n);sum+=v;rows+='<div class="row"><span>'+(n+1)+'. '+u[1].slice(0,60)+(u[1].length>60?'…':'')+'</span><b>'+u[2][v-1]+' ('+v+')</b></div>'});
@@ -481,7 +549,7 @@ f.addEventListener('submit',function(e){
     if(doneL.indexOf(pay.jenis_layanan)<0)doneL.push(pay.jenis_layanan);
     renderCta();$('note').textContent=note||'';
     f.classList.add('hide');$('prog').classList.add('hide');$('res').classList.remove('hide');
-    btn.disabled=false;btn.textContent=old;window.scrollTo({top:0,behavior:'smooth'});
+    btn.disabled=false;btn.textContent=old;window.scrollTo({top:0,behavior:GULIR});fokus($('resH'));
   }
   if(!SCRIPT_URL){show('Mode uji: SCRIPT_URL belum diisi sehingga jawaban belum tersimpan ke Google Sheets.');return}
   $('sendErr').style.display='none';
@@ -544,15 +612,15 @@ $('again').addEventListener('click',function(){
   // Data diri tetap tersimpan; hanya layanan, penilaian, dan saran yang dikosongkan
   t0=Date.now();refreshLayanan();$('layanan').value='';$('saran').value='';
   f.querySelectorAll('input[name^="u"]').forEach(function(x){x.checked=false});
-  f.querySelectorAll('.bad').forEach(function(x){x.classList.remove('bad')});
+  f.querySelectorAll('.bad').forEach(function(x){tandai(x,false)});
   $('tgl').value='';setTglMax();
   $('rbText').textContent=$('nama').value.trim()||'Responden';
   setRep(true);
   f.classList.remove('hide');$('prog').classList.remove('hide');$('res').classList.add('hide');showStep(0);
 });
-$('rbEdit').addEventListener('click',function(){setRep(false);window.scrollTo({top:0,behavior:'smooth'})});
+$('rbEdit').addEventListener('click',function(){setRep(false);window.scrollTo({top:0,behavior:GULIR})});
 
-function showView(v){$('viewPick').classList.toggle('hide',v!=='pick');$('viewForm').classList.toggle('hide',v!=='form');window.scrollTo({top:0,behavior:'smooth'})}
+function showView(v){$('viewPick').classList.toggle('hide',v!=='pick');$('viewForm').classList.toggle('hide',v!=='form');window.scrollTo({top:0,behavior:GULIR})}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function setTglMax(){if(!cur)return;var t=today();$('tgl').max=t<cur.rentang[1]?t:cur.rentang[1]}
 $('tgl').addEventListener('focus',setTglMax);
@@ -565,12 +633,12 @@ function openP(p){
   f.reset();f.classList.remove('hide');$('prog').classList.remove('hide');$('res').classList.add('hide');
   setRep(false);doneL=[];refreshLayanan();$('again').classList.remove('hide');showStep(0);
   try{history.replaceState(null,'','#'+p.id)}catch(e){}
-  progress();showView('form');
+  progress();showView('form');fokus(steps[0]);
 }
 function backPick(){
   cur=null;$('perLbl').textContent='TAHUN '+tahunIni();document.title='Survei Kepuasan Masyarakat – KPU Kabupaten Hulu Sungai Tengah';
   try{history.replaceState(null,'',location.pathname)}catch(e){}
-  renderPick();showView('pick');
+  renderPick();showView('pick');fokus($('pickH'));
 }
 var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function fmtTgl(t){var a=t.split('-');return (+a[2])+' '+BLN[+a[1]-1]+' '+a[0]}
@@ -612,12 +680,13 @@ function shLink(){var u=location.origin+location.pathname+'?v='+SHARE_V;return u
 function shText(){return 'Mari nilai layanan KPU Kabupaten Hulu Sungai Tengah — Survei Kepuasan Masyarakat '+tahunIni()+'. Hanya 2–3 menit: '+shLink()}
 document.querySelectorAll('.shWa').forEach(function(b){b.addEventListener('click',function(){window.open('https://wa.me/?text='+encodeURIComponent(shText()),'_blank','noopener')})});
 document.querySelectorAll('.shCopy').forEach(function(b){b.addEventListener('click',function(){
-  var t=shLink(),done=function(){var o=b.textContent;b.textContent='Tersalin ✓';setTimeout(function(){b.textContent=o},1800)};
+  var t=shLink(),done=function(){var o=b.textContent;b.textContent='Tersalin ✓';umumkan('Tautan tersalin');setTimeout(function(){b.textContent=o},1800)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){prompt('Salin tautan ini:',t)});else prompt('Salin tautan ini:',t);
 })});
 if(navigator.share)document.querySelectorAll('.shNative').forEach(function(b){b.classList.remove('hide');b.addEventListener('click',function(){navigator.share({title:'Survei Kepuasan Masyarakat '+tahunIni(),text:'Mari nilai layanan KPU Kabupaten Hulu Sungai Tengah — Survei Kepuasan Masyarakat '+tahunIni()+'. Hanya 2–3 menit.',url:shLink()}).catch(function(){})})});
 $('yr').textContent=tahunIni();if(!cur)$('perLbl').textContent='TAHUN '+tahunIni();
 var h=location.hash.slice(1);DAFTAR.some(function(p){if((p.id===h||p.idDasar===h)&&statusP(p)==='buka'){openP(p);return true}});
+siap=true;
 })();
 </script>
 </body>
